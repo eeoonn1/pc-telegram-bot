@@ -48,12 +48,14 @@ BTN_SLEEP = "😴 Спящий режим"
 BTN_LOCK = "🔒 Заблокировать"
 BTN_STATUS = "📊 Статус"
 BTN_CANCEL = "↩️ Отменить выключение"
+BTN_TIME = "🕒 Время"
+
 
 KEYBOARD = ReplyKeyboardMarkup(
     [
         [BTN_OFF, BTN_RESTART],
         [BTN_SLEEP, BTN_LOCK],
-        [BTN_STATUS],
+        [BTN_STATUS, BTN_TIME],
         [BTN_CANCEL],
     ],
     resize_keyboard=True,
@@ -217,6 +219,13 @@ async def cancel(update: Update, context: ContextTypes.DEFAULT_TYPE):
         await update.message.reply_text("Нечего отменять.")
 
 
+async def time_now(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    if not is_owner(update):
+        return
+    now = datetime.datetime.now().strftime("%H:%M:%S")
+    await update.message.reply_text(f"🕒 Сейчас на ПК: {now}")
+
+
 def build_app():
     app = ApplicationBuilder().token(TOKEN).post_init(on_start).build()
     app.add_handler(CommandHandler("start", start))
@@ -228,6 +237,7 @@ def build_app():
     app.add_handler(MessageHandler(filters.Text([BTN_LOCK]), lock))
     app.add_handler(MessageHandler(filters.Text([BTN_STATUS]), status))
     app.add_handler(MessageHandler(filters.Text([BTN_CANCEL]), cancel))
+    app.add_handler(MessageHandler(filters.Text([BTN_TIME]), time_now))
     return app
 
 
